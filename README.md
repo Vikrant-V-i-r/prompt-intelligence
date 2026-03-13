@@ -53,48 +53,7 @@ If you are a representative of an AI company and have concerns about specific co
 ### Tools currently indexed:
 Cursor · Devin AI · Windsurf · Kiro · v0 · Lovable · Manus · Perplexity · Claude Code · Replit · NotionAI · Cluely · Warp.dev · VSCode Agent · Xcode AI · Trae · Augment Code · Same.dev · Emergent · Leap.new · Junie · Dia · Qoder · Poke · Orchids.app
 
----
 
-## 🛠 Deploy your own
-
-This is a single static HTML file. Zero build step required.
-
-**Vercel (recommended):**
-1. Fork this repo
-2. Go to [vercel.com](https://vercel.com) → New Project → Import this repo
-3. Click Deploy — live in 60 seconds
-
-**GitHub Pages:**
-1. Go to repo Settings → Pages
-2. Source: Deploy from branch → `main` → `/root`
-3. Save — live at `yourusername.github.io/repo-name`
-
-**Anywhere else:** Just host `index.html` as a static file.
-
----
-
-## 🗺 Roadmap
-
-This interface is the first piece of a larger project:
-
-- [ ] RAG chatbot — "Ask the prompts" (chat with 30k+ lines of prompt content)
-- [ ] System prompt generator — describe your agent, get a production-ready prompt
-- [ ] Weekly diff tracker — get notified when major tools update their prompts
-- [ ] AI prompt security scanner — check if your prompt is extractable
-- [ ] Newsletter — weekly teardown of a system prompt
-
-**Subscribe for updates:** [your-waitlist-link]
-
----
-
-## 🤝 Contributing
-
-Found a new prompt that dropped? Open a PR to add it.  
-Found an error in the categorization? Open an issue.
-
-Please respect the same attribution principles — all additions should credit the source where the prompt was originally discovered.
-
----
 
 ## ⭐ Credits
 
