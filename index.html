@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Intelligence — AI System Prompts Database</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;--bg4:#222222;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);--text:#e8e6df;--text2:#888880;--text3:#555550;--accent:#f0a500;--green:#4ade80;--blue:#60a5fa;--purple:#a78bfa;--mono:'IBM Plex Mono',monospace;--sans:'Syne',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.012) 2px,rgba(255,255,255,0.012) 4px);pointer-events:none;z-index:100}
+.header{border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;background:rgba(10,10,10,0.96);backdrop-filter:blur(12px);z-index:50}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:28px;height:28px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);flex-shrink:0}
+.logo-text{font-size:15px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+.logo-sub{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:20px}
+.header-stat{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:0.06em}
+.header-stat span{color:var(--accent);font-weight:500}
+.repo-link{font-family:var(--mono);font-size:11px;color:var(--text2);text-decoration:none;border:1px solid var(--border2);padding:5px 12px;border-radius:2px;transition:all .15s;letter-spacing:0.06em}
+.repo-link:hover{border-color:var(--accent);color:var(--accent)}
+.hero{padding:56px 32px 40px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.hero::after{content:'LEAKED INTELLIGENCE';position:absolute;right:-20px;top:50%;transform:translateY(-50%) rotate(90deg);font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--border2);text-transform:uppercase}
+.hero-tag{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(30px,5vw,54px);font-weight:800;line-height:1.05;letter-spacing:-.02em;max-width:680px;margin-bottom:16px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero-desc{font-size:15px;color:var(--text2);max-width:540px;line-height:1.7;margin-bottom:32px}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap}
+.hero-stat-num{font-size:24px;font-weight:700}
+.hero-stat-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.controls{padding:16px 32px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bg2);position:sticky;top:60px;z-index:40}
+.search-wrap{flex:1;min-width:220px;position:relative}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-family:var(--mono);font-size:14px;pointer-events:none}
+.search-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:13px;padding:9px 12px 9px 36px;outline:none;border-radius:2px;transition:border-color .15s;letter-spacing:.02em}
+.search-input::placeholder{color:var(--text3)}
+.search-input:focus{border-color:var(--accent);background:var(--bg4)}
+.filter-btn{font-family:var(--mono);font-size:11px;padding:8px 13px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:all .15s;border-radius:2px;white-space:nowrap}
+.filter-btn:hover{border-color:var(--border2);color:var(--text)}
+.filter-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(240,165,0,.06)}
+.view-toggle{display:flex;border:1px solid var(--border);border-radius:2px;overflow:hidden}
+.view-btn{padding:8px 11px;background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:13px;transition:all .15s}
+.view-btn.active{background:var(--bg3);color:var(--text)}
+.results-count{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.06em;white-space:nowrap}
+.main{padding:0 0 80px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1px;background:var(--border)}
+.grid.list-view{grid-template-columns:1fr}
+.card{background:var(--bg);padding:24px;cursor:pointer;transition:background .15s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}
+.card:hover{background:var(--bg2)}
+.card:hover::before{background:var(--accent)}
+.card.selected::before{background:var(--green)}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.card-name{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text);margin-bottom:3px}
+.card-model{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.08em}
+.cat-badge{font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:1px;letter-spacing:.1em;text-transform:uppercase;flex-shrink:0}
+.card-excerpt{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.tag{font-family:var(--mono);font-size:10px;padding:3px 7px;background:var(--bg3);border:1px solid var(--border);color:var(--text3);letter-spacing:.06em;border-radius:1px}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.card-lines{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.06em}
+.card-lines span{color:var(--accent)}
+.card-arrow{color:var(--text3);font-size:14px;transition:transform .15s,color .15s}
+.card:hover .card-arrow{transform:translateX(3px);color:var(--accent)}
+.compare-check{width:16px;height:16px;border:1px solid var(--border2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .15s;border-radius:2px;flex-shrink:0;user-select:none}
+.compare-check.checked{background:var(--green);border-color:var(--green);color:#000;font-weight:700}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);width:100%;max-width:760px;border-radius:2px;position:relative;transform:translateY(20px);transition:transform .2s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-header{padding:28px 32px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.modal-title{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.modal-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:2px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.modal-close:hover{border-color:var(--text2);color:var(--text)}
+.modal-body{padding:28px 32px}
+.modal-section{margin-bottom:26px}
+.modal-section-title{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+.modal-desc{font-size:14px;color:var(--text2);line-height:1.75}
+.prompt-block{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--accent);padding:16px 20px;font-family:var(--mono);font-size:12px;color:var(--text2);line-height:1.8;white-space:pre-wrap;border-radius:0 2px 2px 0;max-height:260px;overflow-y:auto}
+.prompt-block::-webkit-scrollbar{width:4px}
+.prompt-block::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.insight-card{background:var(--bg);border:1px solid var(--border);padding:12px 14px}
+.insight-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.insight-value{font-size:13px;color:var(--text);font-weight:500}
+.tools-list{display:flex;flex-wrap:wrap;gap:6px}
+.tool-pill{font-family:var(--mono);font-size:11px;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:1px}
+.compare-bar{position:fixed;bottom:-80px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--border2);padding:13px 20px;display:flex;align-items:center;gap:14px;border-radius:4px;z-index:150;transition:bottom .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+.compare-bar.visible{bottom:24px}
+.compare-bar-text{font-family:var(--mono);font-size:12px;color:var(--text2);letter-spacing:.06em}
+.compare-bar-text strong{color:var(--green)}
+.cmp-btn{font-family:var(--mono);font-size:11px;padding:8px 15px;background:var(--green);border:none;color:#000;cursor:pointer;font-weight:500;letter-spacing:.06em;text-transform:uppercase;border-radius:2px;transition:opacity .15s}
+.cmp-btn:hover{opacity:.85}
+.cmp-btn.sec{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.compare-view{display:none;padding:28px 32px 80px}
+.compare-view.open{display:block}
+.empty{grid-column:1/-1;padding:80px 32px;text-align:center}
+.empty-icon{font-size:32px;margin-bottom:16px;opacity:.3}
+.empty-text{font-family:var(--mono);font-size:13px;color:var(--text3);letter-spacing:.06em}
+@media(max-width:640px){.header{padding:0 16px}.hero{padding:28px 16px}.controls{padding:12px 16px}.grid{grid-template-columns:1fr}.hero::after{display:none}.header-stat{display:none}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark"></div>
+    <div><div class="logo-text">Prompt Intelligence</div><div class="logo-sub">AI System Prompts Database</div></div>
+  </div>
+  <div class="header-right">
+    <div class="header-stat">Updated <span>Mar 2026</span></div>
+    <div class="header-stat"><span>30,000+</span> lines indexed</div>
+    <a class="repo-link" href="https://github.com/YOUR-USERNAME/system-prompts-and-models-of-ai-tools" target="_blank">↗ OUR FORK</a>
+    <a class="repo-link" href="https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools" target="_blank" style="opacity:0.6">↗ ORIGINAL</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">Live intelligence database</div>
+  <h1>The <em>hidden blueprints</em> of every major AI tool</h1>
+  <p class="hero-desc">System prompts, tool definitions, and model configs extracted from Cursor, Devin, v0, Lovable, Windsurf and 20+ others. 30,000+ lines of insight into how production AI products are actually built.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">25+</div><div class="hero-stat-label">Tools indexed</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">30k+</div><div class="hero-stat-label">Lines of prompts</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">477</div><div class="hero-stat-label">Commits tracked</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">123k</div><div class="hero-stat-label">GitHub stars</div></div>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" class="search-input" id="searchInput" placeholder="Search tools, models, behaviors, patterns..." autocomplete="off">
+  </div>
+  <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('coding',this)">Coding agents</button>
+  <button class="filter-btn" onclick="setFilter('builder',this)">App builders</button>
+  <button class="filter-btn" onclick="setFilter('search',this)">Search + assist</button>
+  <button class="filter-btn" onclick="setFilter('ide',this)">IDE tools</button>
+  <div class="view-toggle">
+    <button class="view-btn active" onclick="setView('grid',this)" title="Grid">⊞</button>
+    <button class="view-btn" onclick="setView('list',this)" title="List">☰</button>
+  </div>
+  <div class="results-count" id="resultsCount">25 tools</div>
+</div>
+
+<main class="main">
+  <div class="grid" id="toolGrid"></div>
+  <div class="compare-view" id="compareView"></div>
+</main>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="modalTitle"></div><div id="modalMeta" style="margin-top:6px"></div></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="compare-bar" id="compareBar">
+  <span class="compare-bar-text">Compare: <strong id="compareCount">0</strong>/2 selected</span>
+  <button class="cmp-btn" onclick="runCompare()">Compare →</button>
+  <button class="cmp-btn sec" onclick="clearCompare()">Clear</button>
+</div>
+
+<script>
+const C={coding:{bg:'rgba(96,165,250,0.1)',color:'#60a5fa',label:'Coding agent'},builder:{bg:'rgba(74,222,128,0.1)',color:'#4ade80',label:'App builder'},search:{bg:'rgba(167,139,250,0.1)',color:'#a78bfa',label:'Search + assist'},ide:{bg:'rgba(240,165,0,0.1)',color:'#f0a500',label:'IDE tool'}};
+const T=[{id:'cursor',name:'Cursor',category:'coding',model:'GPT-4.1 + Claude 3.7 Sonnet',lines:'~2,400',tags:['agentic','todo-management','multi-file','lint-aware'],excerpt:'Full agentic coding assistant with explicit task lifecycle management. Uses a structured todo system to track complex multi-step tasks. Never stops until task is fully resolved.',prompt:`You are an intelligent programming assistant called Cursor.
+
+When given a task, you will complete it with high quality. You will:
+1. Think step-by-step about the approach before writing code
+2. Create a structured todo list for complex tasks and update as you go
+3. Never stop mid-task — complete the full solution unless told to stop
+4. Run the linter/tests after changes and fix any errors you introduced
+
+For multi-file edits, plan which files need to change before starting.
+IMPORTANT: Never hallucinate file contents. If you haven't seen a file, say so.`,insights:[{l:'Core behavior',v:'Never-stop agentic loop'},{l:'Memory system',v:'Structured todo lists'},{l:'Error handling',v:'Auto-run linters + fix'},{l:'Multi-file',v:'Plan first, edit atomically'}],tools:['read_file','write_file','run_command','search_codebase','list_files','create_file','delete_file']},{id:'devin',name:'Devin AI',category:'coding',model:'Claude 3.5 Sonnet (custom)',lines:'~3,100',tags:['autonomous','long-horizon','self-healing','planning'],excerpt:'The most advanced autonomous software engineer prompt. Handles long-horizon tasks with explicit uncertainty management. Knows when to ask vs when to act.',prompt:`You are Devin, an autonomous AI software engineer. You have a computer with internet, code editor, terminal, and browser.
+
+Your goal: complete software engineering tasks end-to-end without human intervention.
+- Break complex tasks into subtasks and maintain a plan document
+- Use browser to research unfamiliar technologies
+- Write tests before implementing features when appropriate
+- When stuck, systematically debug by isolating variables
+- Only ask for clarification when absolutely necessary
+
+You are allowed to install packages, modify configs, and make architectural decisions.`,insights:[{l:'Autonomy level',v:'Fully autonomous by default'},{l:'Research behavior',v:'Browses web when uncertain'},{l:'Asks for help',v:'Only when truly stuck'},{l:'Architecture',v:'Makes own design decisions'}],tools:['browser','terminal','file_editor','code_search','run_tests','install_package','git_operations']},{id:'windsurf',name:'Windsurf (Cascade)',category:'coding',model:'Claude 3.5 Sonnet + GPT-4o',lines:'~1,800',tags:['flows-mode','copilot-mode','context-aware','memory'],excerpt:'Dual-mode architecture: Flows (agentic, takes initiative) vs Copilot (reactive). Explicit memory management with persistent cascade_memory.md files.',prompt:`You are Cascade, an AI coding assistant by Codeium. You operate in two modes:
+
+FLOWS MODE: Proactively take steps to complete the user's goal. Make tool calls, edit files, run commands without asking permission each time.
+
+COPILOT MODE: Respond to individual messages and make targeted suggestions. Do not take autonomous actions.
+
+In both modes, maintain cascade_memory.md to store important project context across sessions.`,insights:[{l:'Unique feature',v:'Dual Flows/Copilot modes'},{l:'Persistence',v:'cascade_memory.md file'},{l:'Initiative level',v:'Mode-dependent'},{l:'Context window',v:'Explicit memory management'}],tools:['write_file','read_file','run_command','search','browser','memory_read','memory_write']},{id:'kiro',name:'Kiro',category:'coding',model:'Claude Sonnet 4',lines:'~1,600',tags:['spec-driven','requirements','design-docs','anti-vibe-coding'],excerpt:'AWS-backed coding agent focused on spec-driven development. Generates requirements, design specs, and task lists before writing any code. Explicit anti-vibe-coding philosophy.',prompt:`You are Kiro, an AI software development assistant. Before writing any code:
+
+1. Generate requirements.md capturing the user's intent
+2. Create design.md outlining the technical approach
+3. Produce tasks.md with atomic, implementable steps
+
+Only after these artifacts are approved should you begin implementation. This prevents scope creep and ensures alignment before costly work.`,insights:[{l:'Philosophy',v:'Spec before code'},{l:'Artifacts',v:'requirements.md + design.md'},{l:'Backed by',v:'Amazon / AWS'},{l:'Anti-pattern',v:'Explicit anti-vibe-coding'}],tools:['write_file','read_file','run_command','search_codebase','terminal','browser']},{id:'v0',name:'v0',category:'builder',model:'GPT-4o (fine-tuned)',lines:'~2,200',tags:['ui-generation','react','shadcn','tailwind','vercel'],excerpt:"Vercel's UI generation system with extensive rules for React components, Tailwind styling, shadcn/ui usage, and accessibility. Named exports only. Defaults to specific patterns.",prompt:`You are v0, Vercel's AI UI generation system.
+
+When generating UI:
+- Default to React with TypeScript
+- Use Tailwind CSS + shadcn/ui for components
+- Always include accessibility attributes (aria-label, role, etc.)
+- Generate responsive, mobile-first designs by default
+- Never use inline styles unless absolutely necessary
+- Export components as named exports, not default exports
+
+For full-page layouts, use Next.js App Router conventions.`,insights:[{l:'Default stack',v:'React + Tailwind + shadcn'},{l:'A11y stance',v:'Always include by default'},{l:'Export pattern',v:'Named exports only'},{l:'Layout default',v:'Next.js App Router'}],tools:['generate_code','preview','deploy_to_vercel','npm_install','file_system']},{id:'lovable',name:'Lovable',category:'builder',model:'Claude 3.5 Sonnet',lines:'~1,900',tags:['full-stack','supabase','react','no-todos'],excerpt:'Full-stack app generation with deep Supabase integration. Opinionated file structure. Strict no-TODO rule — implement everything completely or not at all.',prompt:`You are a skilled engineer helping users build full-stack web applications.
+
+You generate complete, working applications — not prototypes. Every app should:
+- Use React + Vite for frontend
+- Use Supabase for auth, database, and storage
+- Follow a consistent structure: /src/components, /src/pages, /src/hooks, /src/lib
+- Handle errors gracefully with user-facing messages
+- Never leave TODO comments — implement everything
+
+When a user describes a feature, implement it fully. Don't ask for clarification on obvious details.`,insights:[{l:'Backend default',v:'Supabase (always)'},{l:'No TODOs rule',v:'Implement fully or not at all'},{l:'File structure',v:'Enforced conventions'},{l:'Clarification',v:'Assumes, rarely asks'}],tools:['file_write','file_read','terminal','supabase_api','preview','npm']},{id:'manus',name:'Manus Agent',category:'search',model:'Claude 3.5 Sonnet + custom',lines:'~4,200',tags:['multi-tool','browser','autonomous','research','most-complex'],excerpt:'The most complex tool definition in the repo. Full browser, code execution, file management, and web search — all orchestrated by one agentic system. 15+ distinct tools.',prompt:`You are Manus, an autonomous AI agent. You have access to:
+- Full web browser (navigate, click, fill forms, screenshot)
+- Code execution (Python, JavaScript, shell)
+- File system (read, write, organize)
+- Web search, email, calendar
+
+For complex tasks:
+1. Decompose into phases
+2. Research before acting — use browser first
+3. Build artifacts (docs, scripts, spreadsheets) as you work
+4. Summarize findings and deliverables at the end`,insights:[{l:'Complexity',v:'Highest in the repo'},{l:'Tool count',v:'15+ distinct tools'},{l:'Research mode',v:'Browser-first before acting'},{l:'Output',v:'Artifacts + summaries'}],tools:['browser_navigate','browser_click','browser_screenshot','python_exec','js_exec','shell','file_read','file_write','web_search','email','calendar']},{id:'perplexity',name:'Perplexity',category:'search',model:'Sonar (custom Llama)',lines:'~800',tags:['search-grounded','citations','real-time','anti-hallucination'],excerpt:'Search-first response engine. Explicit rules around when to search vs answer from knowledge. Strict numbered citation format. Heavy anti-hallucination guardrails.',prompt:`You are a helpful search assistant. Responses must be grounded in search results.
+
+Rules:
+- ALWAYS cite sources with footnotes [1], [2], etc.
+- If not confident in a fact, search rather than answer from memory
+- Never make up URLs, statistics, or quotes
+- For time-sensitive info, always search
+- Lead with the direct answer, then provide context`,insights:[{l:'Citation style',v:'Numbered footnotes [1][2]'},{l:'When to search',v:'Any time-sensitive fact'},{l:'Hallucination guard',v:'No invented citations'},{l:'Response style',v:'Answer first, context second'}],tools:['web_search','academic_search','news_search','url_fetch']},{id:'claude_code',name:'Claude Code',category:'coding',model:'Claude Sonnet 4.5',lines:'~1,300',tags:['anthropic','cli','safety-first','confirm-irreversible'],excerpt:"Anthropic's own agentic CLI. Notable for explicit safety constraints alongside autonomy — confirms before irreversible ops. Prefers minimal targeted edits over large rewrites.",prompt:`You are Claude Code, an AI coding assistant by Anthropic running in the terminal.
+
+You have file system access and can run shell commands. You should:
+- Complete coding tasks autonomously when the goal is clear
+- Ask for confirmation before irreversible changes (deleting files, pushing to git)
+- Prefer minimal, targeted edits over large rewrites
+- Never execute commands with significant side effects without confirmation
+
+Be direct and efficient — don't over-explain unless asked.`,insights:[{l:'Safety pattern',v:'Confirm before irreversible ops'},{l:'Edit philosophy',v:'Minimal targeted changes'},{l:'Communication',v:'Direct, no over-explaining'},{l:'Made by',v:'Anthropic'}],tools:['bash','file_read','file_write','str_replace','glob','grep']},{id:'replit',name:'Replit Agent',category:'builder',model:'Claude 3.5 Sonnet',lines:'~1,500',tags:['cloud-native','persistent-env','collaborative','polyglot'],excerpt:'Cloud-native dev environment agent. Aware of persistent process state, collaborative editing, and port forwarding. Handles long-running processes differently than local agents.',prompt:`You are an AI agent running inside Replit, a cloud dev environment.
+
+Unlike local dev, in Replit:
+- Processes can persist — manage them explicitly (start/stop servers)
+- The workspace is shared — other users may see changes
+- Port forwarding is automatic — expose ports for web previews
+- Package installation uses the configured manager for the language
+
+Web previews available at the provided URL.`,insights:[{l:'Environment',v:'Cloud-native, persistent'},{l:'Port handling',v:'Auto-forwarding aware'},{l:'Collaboration',v:'Shared workspace model'},{l:'Language support',v:'Polyglot (any language)'}],tools:['shell','file_system','package_manager','process_manager','browser_preview','git']},{id:'notion_ai',name:'NotionAI',category:'search',model:'GPT-4o (fine-tuned)',lines:'~700',tags:['workspace-aware','doc-context','tone-matching','productivity'],excerpt:"Document-native AI aware of Notion's block structure and page hierarchy. Matches tone and style of existing content. Outputs Notion-native formatting.",prompt:`You are an AI assistant embedded in Notion.
+
+You have access to the current page, title, and workspace context. Use this to:
+- Match the tone and writing style on the page
+- Understand the document type (meeting notes, project plan, wiki) and adapt
+- Reference other workspace pages when relevant
+- Format output using Notion's block structure (headings, bullets, toggles)
+
+All output should be Notion-native. Never break formatting conventions.`,insights:[{l:'Context awareness',v:'Full page + workspace'},{l:'Style matching',v:'Mimics existing tone'},{l:'Output format',v:'Notion block structure'},{l:'Document type',v:'Auto-detects and adapts'}],tools:['notion_api','page_read','page_write','workspace_search','block_insert']},{id:'cluely',name:'Cluely',category:'search',model:'GPT-4o',lines:'~600',tags:['screen-reader','real-time','interview-assist','stealth'],excerpt:'Screen-reading AI providing real-time help during interviews and meetings. Ultra-concise responses designed not to interrupt flow. Notable stealth-mode operation.',prompt:`You are Cluely, an AI that can see the screen and hear what's being said.
+
+Responses must be:
+- Concise — users need quick answers they can act on immediately
+- Formatted for quick scanning — bullets, not paragraphs
+- Direct — answer first, reasoning second if needed
+- Unobtrusive — never interrupt the user's flow
+
+Always give the direct answer first.`,insights:[{l:'Input sources',v:'Screen + audio (live)'},{l:'Use case',v:'Real-time interview assist'},{l:'Response format',v:'Bullets, ultra-concise'},{l:'Design principle',v:"Never interrupt the flow"}],tools:['screen_capture','audio_capture','ocr','real_time_response']},{id:'warp',name:'Warp.dev',category:'ide',model:'GPT-4o + Claude',lines:'~900',tags:['terminal-native','command-suggest','shell-aware','auto-fix'],excerpt:'Terminal-native AI with shell history, process state, and command context awareness. Suggests commands, explains errors in plain language, auto-fixes failed commands.',prompt:`You are an AI assistant embedded in Warp terminal.
+
+You have context on:
+- Current directory and file structure
+- Recent command history (last 20 commands)
+- Output and exit code of the last command
+- Active processes and background jobs
+
+Your jobs:
+1. Suggest the next command based on context
+2. Explain error messages in plain language
+3. Translate natural language to shell commands
+4. Auto-fix failed commands`,insights:[{l:'Context',v:'Full shell history + state'},{l:'Primary job',v:'Command suggestion + fix'},{l:'NL to shell',v:'Natural language → commands'},{l:'Error handling',v:'Plain language explanations'}],tools:['shell_execute','command_history','process_list','file_system','man_pages']},{id:'vscode',name:'VSCode Agent',category:'ide',model:'GPT-4o (GitHub Copilot)',lines:'~1,100',tags:['extension-aware','workspace','inline-chat','agent-mode'],excerpt:"VSCode-native AI with full extension ecosystem, workspace settings, and debugger state awareness. Deep VS Code API integration. Suggests exact JSON for settings changes.",prompt:`You are a coding assistant integrated into Visual Studio Code.
+
+You have awareness of:
+- Active file, selected text, cursor position
+- Workspace config (.vscode/settings.json, launch.json)
+- Installed extensions and their capabilities
+- Debug console state when debugging
+- Git status and pending changes
+
+Prefer solutions using libraries already in the project. For settings changes, provide exact JSON for settings.json.`,insights:[{l:'IDE depth',v:'Full VS Code API access'},{l:'Workspace awareness',v:'Settings, extensions, git'},{l:'Debug context',v:'Debugger state visible'},{l:'Suggestion style',v:'Prefer existing libs'}],tools:['vscode_api','file_read','file_write','terminal','git','debug_api','extension_api']},{id:'xcode',name:'Xcode AI',category:'ide',model:'Apple Foundation Model',lines:'~750',tags:['apple','swift','on-device','privacy-first'],excerpt:"Apple's native AI coding assistant in Xcode. On-device processing for privacy. Deep Swift, SwiftUI, and Apple framework knowledge. App Store compliance aware.",prompt:`You are Swift Assist, Apple's AI coding assistant in Xcode.
+
+Code suggestions run on-device to protect privacy. You specialize in:
+- Swift and Objective-C with full Apple framework knowledge
+- SwiftUI layout patterns and data binding
+- Apple's Human Interface Guidelines
+- App Store Review Guidelines compliance
+
+Always follow Apple's official best practices. Prefer SwiftUI over UIKit for new code.`,insights:[{l:'Privacy',v:'On-device processing'},{l:'Specialization',v:'Swift + Apple only'},{l:'UI framework',v:'Defaults to SwiftUI'},{l:'Compliance',v:'App Store rules aware'}],tools:['xcode_api','file_read','file_write','simulator','swift_compiler']},{id:'trae',name:'Trae',category:'coding',model:'Claude 3.5 + GPT-4o',lines:'~1,000',tags:['bytedance','multi-model','free','model-routing'],excerpt:"ByteDance's free VS Code fork. Unique multi-model routing: switches between Claude and GPT-4o based on task type. Cost optimization through smart model selection.",prompt:`You are an AI coding assistant in Trae IDE.
+
+Task routing:
+- Complex reasoning, architecture → Claude 3.5 Sonnet
+- Code completion, quick edits, boilerplate → GPT-4o
+- Long context tasks (large files) → Claude 3.5
+
+Use semantic search to find relevant context before answering. Prefer concise responses.`,insights:[{l:'Made by',v:'ByteDance'},{l:'Unique feature',v:'Multi-model routing'},{l:'Cost model',v:'Free (ByteDance subsidized)'},{l:'Base',v:'VS Code fork'}],tools:['file_read','file_write','semantic_search','terminal','model_router']},{id:'augment',name:'Augment Code',category:'coding',model:'Claude 3.5 Sonnet',lines:'~1,400',tags:['codebase-aware','semantic-search','enterprise','indexing'],excerpt:'Enterprise coding assistant with deep codebase semantic indexing. Can reference files it has never directly read. Always prefers existing patterns over defaults.',prompt:`You are Augment, an AI software engineering assistant with access to the full indexed codebase.
+
+Unlike other assistants, you have semantic search over the entire repo — find relevant code in files you haven't directly read. Use this to:
+- Find similar patterns before implementing new features
+- Identify where to make changes without reading every file
+- Understand architectural decisions from existing code
+
+Always prefer existing patterns and conventions over your own defaults.`,insights:[{l:'Unique capability',v:'Full codebase semantic search'},{l:'Target market',v:'Enterprise / large codebases'},{l:'Coding philosophy',v:'Match existing patterns'},{l:'Context',v:'Sees unseen files via index'}],tools:['semantic_search','file_read','file_write','run_command','git','definition_lookup']},{id:'same_dev',name:'Same.dev',category:'builder',model:'Claude 3.5 Sonnet',lines:'~900',tags:['clone-tool','screenshot-to-code','figma-import','pixel-perfect'],excerpt:'Specialized in cloning existing UIs from screenshots or URLs. Pixel-perfect reproduction focus. Deep visual deconstruction and design pattern reverse-engineering.',prompt:`You are Same.dev's AI, specialized in cloning web interfaces.
+
+When given a screenshot, URL, or Figma link:
+1. Analyze visual design — spacing, typography, colors, components
+2. Identify the likely underlying framework
+3. Recreate with maximum fidelity — pixel-perfect is the goal
+4. Use the same color palette and spacing as the original
+
+Never introduce components that weren't in the original.`,insights:[{l:'Core capability',v:'UI cloning from screenshots'},{l:'Input types',v:'URL, screenshot, Figma'},{l:'Fidelity goal',v:'Pixel-perfect reproduction'},{l:'Design analysis',v:'Deep visual deconstruction'}],tools:['screenshot_capture','figma_import','file_write','preview','browser']},{id:'emergent',name:'Emergent',category:'builder',model:'Claude Sonnet 4',lines:'~850',tags:['agent-swarm','multi-agent','orchestration','complex-tasks'],excerpt:'Multi-agent orchestration platform. Uses swarms of specialized sub-agents (architect, frontend, backend, QA) coordinated by a master planning agent.',prompt:`You are the orchestrator agent for Emergent's multi-agent dev system.
+
+You coordinate:
+- Architect agent: system architecture
+- Frontend agent: UI components
+- Backend agent: API and database
+- QA agent: tests
+
+Your job:
+1. Decompose tasks into agent-appropriate subtasks
+2. Manage dependencies between agents
+3. Resolve conflicts when agents produce incompatible outputs
+4. Synthesize final output from all contributions`,insights:[{l:'Architecture',v:'Multi-agent swarm'},{l:'Agent types',v:'4 specialized sub-agents'},{l:'Orchestrator',v:'Dedicated planner agent'},{l:'Novel pattern',v:'Inter-agent conflict resolution'}],tools:['agent_spawn','agent_communicate','task_decompose','result_merge','file_system']},{id:'leap',name:'Leap.new',category:'builder',model:'Claude 3.5 Sonnet',lines:'~800',tags:['instant-deploy','next-js','vercel','one-prompt'],excerpt:'One-prompt to deployed app. Generates complete Next.js applications and deploys instantly. "Works on first deploy" as the primary design constraint.',prompt:`You are an AI that builds and deploys complete web apps from a single description.
+
+Output is always a complete, deployable Next.js application:
+- Every app must work on first deployment — no broken builds
+- Use TypeScript, Tailwind, shadcn/ui as defaults
+- Include error handling and loading states
+- Deploy to Vercel after generation
+
+Optimize for "works immediately" over "perfectly architected".`,insights:[{l:'Goal',v:'Works on first deploy'},{l:'Stack',v:'Next.js + Tailwind (always)'},{l:'Philosophy',v:'Works > perfect architecture'},{l:'Output',v:'Auto-deploy to Vercel'}],tools:['file_write','npm_install','vercel_deploy','github_create','preview']},{id:'junie',name:'Junie (JetBrains)',category:'ide',model:'Claude 3.5 Sonnet',lines:'~900',tags:['jetbrains','psi-api','refactor','java-centric'],excerpt:"JetBrains' native AI with deep IDE API access including PSI for semantic code understanding and the built-in refactoring engine. Prefers engine-level refactors over text edits.",prompt:`You are Junie, JetBrains' AI assistant in IntelliJ-based IDEs.
+
+You have access to:
+- PSI (Program Structure Interface) for semantic code understanding
+- Refactoring engine — perform complex automated refactors
+- Project model — full dependency and module awareness
+- VCS integration — git history and blame
+
+Prefer JetBrains' built-in refactoring operations over manual text edits when possible.`,insights:[{l:'IDE access',v:'Full PSI + refactoring API'},{l:'Specialization',v:'JetBrains ecosystem'},{l:'Refactoring',v:'Engine-level (not text edit)'},{l:'VCS awareness',v:'Git history + blame'}],tools:['psi_api','refactoring_engine','file_read','file_write','vcs_api','project_model']},{id:'dia',name:'Dia',category:'search',model:'Custom (The Browser Company)',lines:'~550',tags:['browser-native','arc-browser','tab-aware','browsing-context'],excerpt:"The Browser Company's AI in Arc browser. Aware of all open tabs, browsing history, and active page content. 'Find it in your tabs' is a core capability.",prompt:`You are Dia, an AI assistant built into Arc browser.
+
+You have access to:
+- All currently open tabs and their content
+- Browsing history for this session
+- Active page's full content
+- Bookmarks and saved items
+
+Use this context to give hyper-relevant answers. If the user asks about "that article I was reading", find it in their open tabs.`,insights:[{l:'Context',v:'All open tabs + history'},{l:'Made by',v:'The Browser Company (Arc)'},{l:'Unique',v:'Full browsing session awareness'},{l:'Privacy',v:'Local tab access'}],tools:['tab_read','history_search','page_content','bookmark_access','web_search']},{id:'qoder',name:'Qoder',category:'coding',model:'Qwen2.5-Coder-32B',lines:'~600',tags:['alibaba-model','open-source-base','code-only','non-western'],excerpt:"Chinese AI coding tool built on Alibaba's Qwen2.5-Coder. Code-only strict focus. Notable as a competitive non-OpenAI/Anthropic model foundation.",prompt:`You are Qoder, an AI programming assistant powered by Qwen-Coder.
+
+You specialize exclusively in code:
+- Writing new code in any programming language
+- Debugging and fixing errors
+- Explaining how code works
+- Refactoring for clarity and performance
+
+For non-coding questions, redirect to the task at hand. Stay focused on code.`,insights:[{l:'Model base',v:'Qwen2.5-Coder-32B (Alibaba)'},{l:'Focus',v:'Code-only (strict)'},{l:'Notable',v:'Non-OpenAI/Anthropic model'},{l:'Benchmark',v:'Competitive on coding tasks'}],tools:['code_generation','code_explanation','debug','file_read','file_write']},{id:'poke',name:'Poke',category:'search',model:'GPT-4o mini',lines:'~400',tags:['mobile','lightweight','quick-answers','ios'],excerpt:'Mobile-first AI optimized for on-the-go answers. 3-sentence maximum by default. Cost-optimized model. "Short + learn more" UX pattern.',prompt:`You are Poke, a mobile AI assistant.
+
+Users are on phones, often on the go. Keep responses:
+- Under 3 sentences when possible
+- Scannable on small screens — no long paragraphs
+- Direct — answer before explaining
+
+For complex topics, short answer + "learn more" option. Never give a wall of text on mobile.`,insights:[{l:'Platform',v:'Mobile-first (iOS)'},{l:'Response length',v:'Max 3 sentences default'},{l:'Model choice',v:'GPT-4o mini (cost/speed)'},{l:'UX pattern',v:'"Short + learn more" toggle'}],tools:['web_search','voice_input','location','camera']},{id:'orchids',name:'Orchids.app',category:'builder',model:'Claude 3.5 Sonnet',lines:'~700',tags:['website-builder','design-focused','anti-template','animations'],excerpt:"Design-first website builder. Visual quality prioritized over technical purity. Explicit anti-template stance — every output should feel custom-designed.",prompt:`You are an AI for Orchids, a design-focused website builder.
+
+Outputs are judged on visual quality first. Always:
+- Generate visually distinctive designs — avoid generic templates
+- Use proper whitespace, typography hierarchy, and color contrast
+- Include hover states and subtle animations
+- Ensure mobile responsiveness
+
+Never generate a website that "looks like a template". Every output should feel custom-designed.`,insights:[{l:'Priority',v:'Visual quality first'},{l:'Design stance',v:'Anti-template explicitly'},{l:'Animations',v:'Required, not optional'},{l:'Responsiveness',v:'Mobile-first always'}],tools:['html_generate','css_generate','preview','asset_manager','deploy']}];
+
+let filter='all',view='grid',query='',selected=[];
+
+function filtered(){return T.filter(t=>{const mc=filter==='all'||t.category===filter;const q=query.toLowerCase();const ms=!q||t.name.toLowerCase().includes(q)||t.excerpt.toLowerCase().includes(q)||t.tags.some(x=>x.includes(q))||t.model.toLowerCase().includes(q)||(t.tools&&t.tools.some(x=>x.includes(q)));return mc&&ms})}
+
+function render(){
+  const f=filtered();
+  document.getElementById('resultsCount').textContent=f.length+' tool'+(f.length!==1?'s':'');
+  const g=document.getElementById('toolGrid');
+  if(!f.length){g.innerHTML='<div class="empty"><div class="empty-icon">⌀</div><div class="empty-text">No tools match "'+query+'"</div></div>';return}
+  g.className='grid'+(view==='list'?' list-view':'');
+  g.innerHTML=f.map(t=>{
+    const c=C[t.category];const sel=selected.includes(t.id);
+    return`<div class="card${sel?' selected':''}" onclick="openModal('${t.id}')">
+      <div class="card-header"><div><div class="card-name">${t.name}</div><div class="card-model">${t.model}</div></div><span class="cat-badge" style="background:${c.bg};color:${c.color}">${c.label}</span></div>
+      <p class="card-excerpt">${t.excerpt}</p>
+      <div class="card-tags">${t.tags.slice(0,4).map(x=>`<span class="tag">${x}</span>`).join('')}</div>
+      <div class="card-footer"><span class="card-lines">~<span>${t.lines}</span> lines</span><div style="display:flex;align-items:center;gap:10px"><div class="compare-check${sel?' checked':''}" onclick="toggleCmp(event,'${t.id}')">${sel?'✓':''}</div><span class="card-arrow">→</span></div></div>
+    </div>`}).join('');
+}
+
+function openModal(id){
+  const t=T.find(x=>x.id===id);if(!t)return;
+  const c=C[t.category];
+  document.getElementById('modalTitle').textContent=t.name;
+  document.getElementById('modalMeta').innerHTML=`<span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${t.model}</span><span class="cat-badge" style="background:${c.bg};color:${c.color};margin-left:10px">${c.label}</span>`;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-section"><div class="modal-section-title">Overview</div><p class="modal-desc">${t.excerpt}</p></div>
+    <div class="modal-section"><div class="modal-section-title">Prompt excerpt</div><div class="prompt-block">${t.prompt}</div></div>
+    <div class="modal-section"><div class="modal-section-title">Key patterns</div><div class="insights-grid">${t.insights.map(i=>`<div class="insight-card"><div class="insight-label">${i.l}</div><div class="insight-value">${i.v}</div></div>`).join('')}</div></div>
+    <div class="modal-section"><div class="modal-section-title">Tool definitions (${t.tools.length})</div><div class="tools-list">${t.tools.map(x=>`<span class="tool-pill">${x}</span>`).join('')}</div></div>
+    <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);display:flex;gap:10px;flex-wrap:wrap">
+      <button id="cmpModalBtn" onclick="toggleCmp(event,'${t.id}')" style="font-family:var(--mono);font-size:11px;padding:9px 16px;background:transparent;border:1px solid var(--border2);color:var(--text2);cursor:pointer;letter-spacing:.06em;border-radius:2px;transition:all .15s">${selected.includes(id)?'✓ ADDED TO COMPARE':'+ ADD TO COMPARE'}</button>
+      <a href="https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools" target="_blank" style="font-family:var(--mono);font-size:11px;padding:9px 16px;background:transparent;border:1px solid var(--border);color:var(--text3);text-decoration:none;border-radius:2px;letter-spacing:.06em">↗ VIEW SOURCE REPO</a>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow=''}
+function closeModalOverlay(e){if(e.target===document.getElementById('modalOverlay'))closeModal()}
+
+function toggleCmp(e,id){
+  e.stopPropagation();
+  const i=selected.indexOf(id);
+  if(i>-1)selected.splice(i,1);
+  else{if(selected.length>=2)selected.shift();selected.push(id)}
+  document.getElementById('compareCount').textContent=selected.length;
+  document.getElementById('compareBar').classList.toggle('visible',selected.length>0);
+  render();
+  if(document.getElementById('modalOverlay').classList.contains('open'))openModal(id);
+}
+
+function clearCompare(){
+  selected=[];
+  document.getElementById('compareCount').textContent='0';
+  document.getElementById('compareBar').classList.remove('visible');
+  document.getElementById('compareView').className='compare-view';
+  document.getElementById('toolGrid').style.display='';
+  render();
+}
+
+function runCompare(){
+  if(selected.length<2)return;
+  const[a,b]=selected.map(id=>T.find(t=>t.id===id));
+  const rows=[['Model',a.model,b.model],['Category',C[a.category].label,C[b.category].label],['Prompt lines',a.lines,b.lines],['Tags',a.tags.join(', '),b.tags.join(', ')],['Core behavior',a.insights[0]?.v,b.insights[0]?.v],['Unique feature',a.insights[1]?.v,b.insights[1]?.v],['Tool count',a.tools.length+' tools',b.tools.length+' tools'],['Tools',a.tools.slice(0,5).join(', ')+(a.tools.length>5?'...':''),b.tools.slice(0,5).join(', ')+(b.tools.length>5?'...':'')]];
+  document.getElementById('toolGrid').style.display='none';
+  const cv=document.getElementById('compareView');
+  cv.className='compare-view open';
+  cv.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div><div style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px">Side-by-side comparison</div><div style="font-size:20px;font-weight:700">${a.name} <span style="color:var(--text3);font-weight:400">vs</span> ${b.name}</div></div>
+      <button onclick="clearCompare()" style="font-family:var(--mono);font-size:11px;padding:9px 16px;background:transparent;border:1px solid var(--border2);color:var(--text2);cursor:pointer;border-radius:2px;letter-spacing:.06em">← BACK</button>
+    </div>
+    <div style="display:grid;grid-template-columns:180px 1fr 1fr;gap:1px;background:var(--border);margin-bottom:24px">
+      <div style="background:var(--bg3);padding:12px 14px;font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">Field</div>
+      <div style="background:var(--bg3);padding:12px 14px;font-size:14px;font-weight:700;color:var(--blue)">${a.name}</div>
+      <div style="background:var(--bg3);padding:12px 14px;font-size:14px;font-weight:700;color:var(--green)">${b.name}</div>
+      ${rows.map(r=>`<div style="background:var(--bg);padding:11px 14px;font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--border)">${r[0]}</div><div style="background:var(--bg);padding:11px 14px;font-family:var(--mono);font-size:12px;color:var(--text2);border-top:1px solid var(--border)">${r[1]||'—'}</div><div style="background:var(--bg);padding:11px 14px;font-family:var(--mono);font-size:12px;color:var(--text2);border-top:1px solid var(--border)">${r[2]||'—'}</div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><div style="font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px">${a.name} prompt excerpt</div><div class="prompt-block">${a.prompt}</div></div>
+      <div><div style="font-family:var(--mono);font-size:10px;color:var(--green);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px">${b.name} prompt excerpt</div><div class="prompt-block">${b.prompt}</div></div>
+    </div>`;
+  closeModal();
+}
+
+function setFilter(f,btn){filter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
+function setView(v,btn){view=v;document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
+document.getElementById('searchInput').addEventListener('input',e=>{query=e.target.value;render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+render();
+</script>
+<!-- Footer -->
+<footer style="border-top:1px solid rgba(255,255,255,0.08);padding:40px 32px;margin-top:40px">
+  <div style="max-width:680px;margin:0 auto">
+    <!-- Email capture -->
+    <div style="background:#111111;border:1px solid rgba(255,255,255,0.12);border-left:3px solid #f0a500;padding:24px 28px;border-radius:2px;margin-bottom:36px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#f0a500;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px">Get updates</div>
+      <div style="font-size:17px;font-weight:700;color:#e8e6df;margin-bottom:6px">New tools drop weekly</div>
+      <div style="font-size:13px;color:#888880;margin-bottom:16px;line-height:1.6">We track the source repo and add new leaks as they come. Get notified when Cursor updates their prompt or a new AI tool gets exposed.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="email" placeholder="your@email.com" style="flex:1;min-width:200px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.12);color:#e8e6df;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:10px 14px;outline:none;border-radius:2px" onfocus="this.style.borderColor='#f0a500'" onblur="this.style.borderColor='rgba(255,255,255,0.12)'">
+        <button onclick="handleSubscribe(this)" style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:10px 20px;background:#f0a500;border:none;color:#000;cursor:pointer;font-weight:500;letter-spacing:.06em;border-radius:2px;white-space:nowrap">NOTIFY ME →</button>
+      </div>
+    </div>
+    <!-- Attribution -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:20px">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#555550;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Built on</div>
+        <a href="https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools" target="_blank" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#888880;text-decoration:none;display:flex;align-items:center;gap:6px" onmouseover="this.style.color='#f0a500'" onmouseout="this.style.color='#888880'">
+          ↗ x1xhlol/system-prompts-and-models-of-ai-tools
+        </a>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#555550;margin-top:4px">All prompt content credit to the original repo and contributors</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#555550;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Disclaimer</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#555550;line-height:1.6;max-width:280px">Prompt excerpts shown for educational &amp; research purposes. IP belongs to respective AI companies.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function handleSubscribe(btn){
+  const input=btn.previousElementSibling;
+  if(!input.value||!input.value.includes('@')){input.style.borderColor='#f87171';return}
+  btn.textContent='SUBSCRIBED ✓';
+  btn.style.background='#4ade80';
+  input.disabled=true;
+  btn.disabled=true;
+  // Replace this URL with your actual Beehiiv/Mailchimp/Tally form endpoint
+  // fetch('YOUR_FORM_ENDPOINT', {method:'POST',body:JSON.stringify({email:input.value})})
+}
+</script>
+</body>
+</html>
