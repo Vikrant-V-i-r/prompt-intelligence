@@ -2,7 +2,7 @@
 
 > A searchable, structured web interface for exploring AI system prompts, tool definitions, and model configurations from the world's leading AI coding tools.
 
-🔗 **Live site:** [your-domain.vercel.app](https://your-domain.vercel.app)
+🔗 **Live site:** https://prompt-intelligence.vercel.app
 
 ---
 
